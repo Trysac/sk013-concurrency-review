@@ -1,55 +1,46 @@
 # concurrency-review
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/Trysac/sk013-concurrency-review.svg)](https://pkg.go.dev/github.com/Trysac/sk013-concurrency-review)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/Trysac/sk013-concurrency-review/actions/workflows/ci.yml/badge.svg)](https://github.com/Trysac/sk013-concurrency-review/actions/workflows/ci.yml)
-
-Review concurrency in Go, Java/JVM and C# async: goroutine leaks, deadlocks, data races, async void, blocking calls and pinned virtual threads. Use when reviewing concurrent code or debugging hangs
-
-## Problem
-
-Describe in two or three sentences the concrete problem this utility solves, who hits it, and what
-they do today without it. Replace this paragraph when the first real feature lands.
+Deterministic static heuristic reviewer for concurrency hazards in Go (`.go`), Java/Kotlin (`.java`, `.kt`), and C# (`.cs`).
 
 ## Install
 
 ```sh
-go get github.com/Trysac/sk013-concurrency-review
+go install github.com/Trysac/sk013-concurrency-review/cmd/concurrency-review@latest
 ```
-
-Requires Go 1.23 or newer. No dependencies outside the standard library.
 
 ## Usage
 
 ```go
 package main
-
 import (
-	"errors"
 	"fmt"
-
-	"github.com/Trysac/sk013-concurrency-review"
+	"github.com/Trysac/sk013-concurrency-review/pkg/concurrencyreview"
 )
-
 func main() {
-	// Normalize trims surrounding whitespace and lower-cases the text.
-	out, _ := concurrencyreview.Normalize("  Hello World ")
-	fmt.Println(out) // -> "hello world"
-
-	// Blank input is rejected explicitly instead of returning an empty string.
-	if _, err := concurrencyreview.Normalize("   "); errors.Is(err, concurrencyreview.ErrBlank) {
-		fmt.Println("rejected:", err)
-	}
+	findings, _ := concurrencyreview.AnalyzeSource("main.go", []byte("func f(){ go func(){ wg.Add(1) }() }"), concurrencyreview.LangGo)
+	fmt.Printf("Found rule: %s", findings[0].RuleID)
 }
 ```
 
-## Documentation
+Scan files and emit reports:
+```sh
+concurrency-review scan ./src --lang go --format md
+```
 
-- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/)
-- [Testing](docs/TESTING.md) and [security](docs/SECURITY.md)
-- [Project record](docs/PROJECT.md) and [stack](docs/STACK.md)
-- [Changelog](CHANGELOG.md) and [contributing guide](CONTRIBUTING.md)
+## Exit codes
 
-## License
+- 0: Success (no findings of error severity).
+- 1: Findings detected (error severity).
+- 2: Usage error (invalid flags, path, or unsupported language).
 
-[MIT](LICENSE) (c) 2026 Miguel Gomez
+## API Summary
+
+- `AnalyzeSource(filename string, content []byte, lang Language) ([]Finding, error)`: Performs static heuristic analysis.
+- `LangGo`, `LangJVM`, `LangCSharp`: Supported language targets.
+- Limits: Max 10,000 files, max 2MiB per file.
+
+## Why not golangci-lint?
+
+`golangci-lint` is a heavy dependency; `concurrency-review` is a zero-dependency Go library designed for agent-assisted flows, focused strictly on concurrency heuristics.
+
+[Security Policy](docs/SECURITY.md)

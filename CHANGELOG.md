@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Added `concurrency-review` library, CLI (`scan` and `rules`), test fixtures, and Lite/Pro skill packs covering Go, JVM, and C# concurrency rules `SK013-R01` through `SK013-R13`.
 - Initial project structure from the factory utility template.

@@ -1,30 +1,14 @@
 # Architecture
 
-## Purpose
+## Overview
 
-`github.com/Trysac/sk013-concurrency-review` is a small, dependency-free Go library: Review concurrency in Go, Java/JVM and C# async: goroutine leaks, deadlocks, data races, async void, blocking calls and pinned virtual threads. Use when reviewing concurrent code or debugging hangs
+`concurrency-review` is structured as a zero-dependency Go library (`package concurrencyreview`) and a thin CLI entry point (`cmd/concurrency-review/main.go`), paired with portable POSIX shell/awk skill packages (`skill/concurrency-review` and `pro/concurrency-review`).
 
-## Shape
+## Components
 
-```text
-caller code --> package concurrencyreview (repository root)
-                    |
-                    +-- pure functions, no I/O, no global mutable state
-                    +-- internal/ (optional private helpers)
-```
-
-- **Public API**: every exported identifier of the root package. Unexported identifiers and
-  `internal/` packages may change without a major version.
-- **Errors**: invalid input returns an error; exported sentinel errors (such as `ErrBlank`) let
-  callers branch with `errors.Is`. The library never panics on input, prints or exits.
-- **Side effects**: none. If a feature needs I/O, accept an interface (`io.Reader` or a small
-  custom one) instead of opening resources, and record the choice in an ADR.
-
-## Quality contract
-
-`scripts/check` is the single definition of the gates; `fabrica.json` tells the factory and CI
-how to run it. See [TESTING.md](TESTING.md).
-
-## Decisions
-
-Architecture decisions are recorded in [decisions/](decisions/) as numbered ADRs.
+1. **File Collector (`collectFiles`)**: Deterministic directory walker that filters `.go`, `.java`, `.kt`, and `.cs` files, skips build/VCS directories (`.git`, `vendor`, `node_modules`, `bin`, `obj`), and enforces `MaxFilesScanned` and `MaxFileSizeBytes` limits.
+2. **Language Heuristic Analyzers (`analyzeGo`, `analyzeJVM`, `analyzeCSharp`)**:
+   - Comment stripping preserves string literals while removing `//` line comments so commented-out code never triggers false positives.
+   - Brace-scoped block extraction (`extractBraceBlock`) isolates goroutine bodies, loops, and `synchronized` blocks.
+   - Module-aware Go version detection (`isGoPre122`) inspects `go.mod` to apply `SK013-R05` accurately.
+3. **Formatter & CLI (`FormatReport`, `FormatRules`, `RunCLI`)**: Produces byte-identical JSON and Markdown reports with stable sorting by `(File, Line, RuleID)`.
