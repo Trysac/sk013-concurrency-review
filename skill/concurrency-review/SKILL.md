@@ -1,6 +1,8 @@
 ---
 name: concurrency-review
 description: "Review concurrency in Go, Java/JVM and C# async: goroutine leaks, deadlocks, data races, async void, blocking calls and pinned virtual threads. Use when reviewing concurrent code or debugging hangs."
+metadata:
+  version: "1.0.0"
 ---
 
 # Concurrency Review (Lite)
@@ -14,6 +16,14 @@ Activate this skill when the user asks to:
 - Diagnose a deadlock, hang, or blocked service.
 - Investigate goroutine leaks or data races.
 - Migrate Java code to virtual threads or clean up C# `async void` / `.Result` blocking calls.
+
+## When NOT to use
+
+- Proving the absence of races: run the Go race detector (`go test -race`), Java thread sanitizers or load tests; this review is static.
+- Rust async code on Tokio: use rust-async-tokio.
+- Distributed concurrency such as duplicate message delivery or double processing across services: use outbox-idempotency.
+- Timeouts, retries and circuit breakers between services: use resilience-review.
+- Languages other than Go, JVM languages and C#: the patterns do not cover them.
 
 ## Agent Flow
 
