@@ -2,7 +2,7 @@
 
 ## Overview
 
-`concurrency-review` is structured as a zero-dependency Go library (`package concurrencyreview`) and a thin CLI entry point (`cmd/concurrency-review/main.go`), paired with portable POSIX shell/awk skill packages (`skill/concurrency-review` and `pro/concurrency-review`).
+`concurrency-review` is structured as a zero-dependency Go library (`package concurrencyreview`) and a thin CLI entry point (`cmd/concurrency-review/main.go`), paired with a portable POSIX shell/awk skill package (`skill/concurrency-review`).
 
 ## Components
 
