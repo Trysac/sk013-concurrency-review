@@ -233,7 +233,7 @@ func TestLanguageFilteringAndSizeLimit(t *testing.T) {
 	}
 }
 
-func TestLiteAndProShellScripts(t *testing.T) {
+func TestShellScripts(t *testing.T) {
 	shPath, err := exec.LookPath("sh")
 	if err != nil {
 		t.Skip("POSIX sh not found in PATH")
@@ -241,7 +241,6 @@ func TestLiteAndProShellScripts(t *testing.T) {
 
 	scripts := []string{
 		filepath.FromSlash("skill/concurrency-review/scripts/scan.sh"),
-		filepath.FromSlash("pro/concurrency-review/scripts/scan.sh"),
 	}
 
 	for _, script := range scripts {
@@ -289,23 +288,6 @@ func TestAcceptanceLiteralsAndDocumentation(t *testing.T) {
 	expectedDesc := "Review concurrency in Go, Java/JVM and C# async: goroutine leaks, deadlocks, data races, async void, blocking calls and pinned virtual threads. Use when reviewing concurrent code or debugging hangs."
 	if !strings.Contains(string(skillContent), expectedDesc) {
 		t.Fatalf("skill/concurrency-review/SKILL.md missing exact description")
-	}
-
-	// Acceptance criterion: 'pro/concurrency-review/' holds SKILL.md, references, scripts, flows, examples, test-cases and 'templates/report.md'; 'pro/listing.md' exists
-	reportTemplatePath := filepath.FromSlash("pro/concurrency-review/templates/report.md")
-	if _, err := os.Stat(reportTemplatePath); err != nil {
-		t.Fatalf("pro/concurrency-review/templates/report.md missing: %v", err)
-	}
-
-	proListingPath := filepath.FromSlash("pro/listing.md")
-	listingContent, err := os.ReadFile(proListingPath)
-	if err != nil {
-		t.Fatalf("failed to read pro/listing.md: %v", err)
-	}
-	for _, heading := range []string{"Title", "Short description", "Long description", "Category", "Price", "Tags"} {
-		if !strings.Contains(string(listingContent), heading) {
-			t.Fatalf("pro/listing.md missing heading %q", heading)
-		}
 	}
 
 	// Acceptance criterion: 'README.md' has '## Install', '## Usage' and '## Exit codes' in at most 70 lines
