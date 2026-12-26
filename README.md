@@ -8,6 +8,18 @@ Deterministic static heuristic reviewer for concurrency hazards in Go (`.go`), J
 go install github.com/Trysac/sk013-concurrency-review/cmd/concurrency-review@latest
 ```
 
+## Use it in an agent
+
+The skill is the folder `skill/concurrency-review/`. Copy it to where your agent looks for skills; for Claude Code:
+
+```sh
+git clone --depth 1 https://github.com/Trysac/sk013-concurrency-review.git
+mkdir -p ~/.claude/skills
+cp -r sk013-concurrency-review/skill/concurrency-review ~/.claude/skills/
+```
+
+Start a new session and ask for the task ("Review the concurrency in this package.") or call it by name: `/concurrency-review`.
+
 ## Usage
 
 ```go

@@ -32,7 +32,7 @@ Activate this skill when the user asks to:
    - If the `concurrency-review` CLI is installed, run `concurrency-review scan <paths...> --lang auto --format md`.
    - Otherwise, run the bundled POSIX script without building the CLI:
      ```sh
-     sh skill/concurrency-review/scripts/scan.sh <paths...>
+     sh scripts/scan.sh <paths...>
      ```
 3. **Classify each finding**: Read the surrounding source lines and classify each heuristic finding as **confirmed**, **suspicious**, or **false positive**.
 4. **Suggest reproduction for Go**: Recommend running `go test -race ./...` and provide a small unit test that reproduces the race or leak.
@@ -42,10 +42,10 @@ Activate this skill when the user asks to:
 
 ## Running the Bundled Script (Lite)
 
-The Lite script (`skill/concurrency-review/scripts/scan.sh`) requires only POSIX `sh` and `awk`. It checks the core Lite rules (`SK013-R02`, `SK013-R03`, `SK013-R11`, `SK013-R12`) and prints `file:line: RULE message`:
+The Lite script (`scripts/scan.sh`) requires only POSIX `sh` and `awk`. It checks the core Lite rules (`SK013-R02`, `SK013-R03`, `SK013-R11`, `SK013-R12`) and prints `file:line: RULE message`:
 
 ```sh
-sh skill/concurrency-review/scripts/scan.sh path/to/code
+sh scripts/scan.sh path/to/code
 ```
 
 Exit codes:
