@@ -16,3 +16,6 @@ go.work.sum
 .env
 .env.*
 !.env.example
+
+# Agent harness scratch
+.claude/tmp/
